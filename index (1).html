@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bazaar Layout Optimizer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#E9EEF2;--panel:#fff;--ink:#12263A;--mute:#5C6F82;--line:#D3DCE4;--acc:#0B7A75;--acc2:#0A5F5B;--hot:#E4572E;--ent:#2F9E44;--soft:#F3F6F8;--blk:#CBD3DA;
+--Minuman:#8ACBFA;--Makanan:#FFB366;--Fashion:#F79DBD;--Kerajinan:#78E3C3;--Teknologi:#BBA6FF;--Jasa:#FFE680;--def:#CED4DA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1822;--panel:#16232F;--ink:#E4ECF3;--mute:#8CA0B3;--line:#27384A;--acc:#35C2B9;--acc2:#5ED8D0;--soft:#1B2B3A;--blk:#2B3A48;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,.num{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif}
+header{padding:20px 24px 4px;max-width:1500px;margin:auto}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:14px 24px 28px;max-width:1500px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}header{padding:16px 12px 0}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+details,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details>summary{cursor:pointer;padding:12px 14px;font:700 15px "Bricolage Grotesque",sans-serif;list-style:none;display:flex;justify-content:space-between}
+details>summary::after{content:"+";color:var(--mute)}details[open]>summary::after{content:"–"}
+details>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.card{padding:14px}
+label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+input,select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+input[type=text],input[type=number],select{width:100%}
+input[type=range]{padding:0;accent-color:var(--acc);flex:1}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+button{font:600 13px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.pri:hover{background:var(--acc2)}
+button.stop{background:var(--hot);border-color:var(--hot);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#list{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.bi{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12.5px}
+.bi i{width:10px;height:10px;border-radius:3px;flex:none}.bi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi button{padding:1px 7px;background:none;border:0;color:var(--mute);font-size:16px}
+.sl{display:grid;grid-template-columns:1fr 34px;gap:4px 8px}.sl b{text-align:right;font-weight:600}.sl span{grid-column:1/3;font-size:12.5px;color:var(--mute)}
+.score{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end;justify-content:space-between}
+.num{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:3px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-size:12px}
+.chip.g{color:var(--ent)}.chip.r{color:var(--hot)}
+#status{color:var(--mute);font-size:12.5px;margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg label{padding:5px 10px;border-radius:7px;cursor:pointer;color:var(--ink);font-size:13px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--acc);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#grid{display:grid;gap:5px;width:100%;margin:auto}
+.cell{position:relative;border-radius:8px;border:1.5px solid var(--line);min-height:0;padding:3px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#14202B;font-size:11px;line-height:1.2;cursor:pointer;overflow:hidden;background:#fff}
+.cell small{position:absolute;top:2px;left:5px;font-size:9px;opacity:.6}
+.cell .bd{position:absolute;top:1px;right:3px;font-size:11px}
+.cell b{font-size:12px}.cell em{font-size:10px;opacity:.75;font-style:normal;margin-top:2px}
+.cell.empty{color:#8A98A6;background:var(--panel)}
+.cell.blk{background:repeating-linear-gradient(45deg,var(--blk) 0 6px,transparent 6px 12px);color:var(--mute)}
+.cell.ent{border:3px solid var(--ent)}
+.cell.sw{border:3px solid var(--hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 30%,transparent)}
+.cell.sel{outline:2px solid var(--acc);outline-offset:1px}
+.gridbox{padding:12px}
+#chart{width:100%;height:130px;display:block}
+.ttl{display:flex;justify-content:space-between;font:700 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
+.ttl span{font:400 12px "IBM Plex Sans";color:var(--mute)}
+#detail{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(640px,92vw)}
+dialog textarea{width:100%;height:280px;font:12px monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Bazaar Layout Optimizer</h1>
+<p>Susun booth bazar otomatis: hindari kategori sejenis bertetangga, dekatkan booth listrik ke stop kontak, dan urai keramaian di pintu masuk.</p>
+</header>
+<div class="wrap">
+<div class="col">
+<details open><summary>Booth</summary><div class="in">
+<input type="text" id="nName" placeholder="Nama booth, mis. Kopi Kampus" aria-label="Nama booth">
+<div class="row"><select id="nCat" aria-label="Jenis toko"></select><input type="number" id="nVis" value="80" min="5" max="2000" aria-label="Estimasi pengunjung"></div>
+<div class="row"><label><input type="checkbox" id="nElec"> Butuh listrik</label><button id="bAdd" class="pri">Tambah booth</button></div>
+<div id="list"></div>
+<div class="row"><button id="bSample">Muat contoh</button><button id="bImport">Impor CSV/JSON</button><button id="bExport">Ekspor JSON</button></div>
+<input type="file" id="file" accept=".csv,.json" hidden>
+</div></details>
+<details><summary>Ukuran area</summary><div class="in">
+<div class="row"><label>Satuan</label><select id="unit"><option>m</option><option>cm</option></select></div>
+<div class="row"><label>Area (P × L)</label><input type="number" id="aw" value="12" step="any"><input type="number" id="ah" value="12" step="any"></div>
+<div class="row"><label>1 booth (P × L)</label><input type="number" id="bw" value="2" step="any"><input type="number" id="bh" value="2" step="any"></div>
+<div class="row"><label>Stop kontak</label><input type="number" id="outN" value="4" min="0" max="20"></div>
+<button id="bApply" class="pri">Terapkan denah</button>
+<div id="gdim" style="color:var(--mute);font-size:12.5px"></div>
+</div></details>
+<details><summary>Bobot skor</summary><div class="in">
+<label><input type="checkbox" id="defW" checked> Pakai bobot bawaan</label>
+<div class="sl" id="sliders"></div>
+</div></details>
+<details open><summary>Algoritma</summary><div class="in">
+<div class="row"><select id="algo"><option>Simulated Annealing</option><option>Hill Climbing</option></select><input type="number" id="iters" value="800" min="50" max="10000" step="100" aria-label="Iterasi"></div>
+<select id="speed" aria-label="Kecepatan"><option value="slow">Lambat (langkah demi langkah)</option><option value="mid" selected>Sedang</option><option value="fast">Cepat</option></select>
+<div class="row"><button id="bRand" style="flex:0 0 auto">Acak</button><button id="bRun" class="pri">Mulai optimasi</button><button id="bStop" class="stop" disabled style="flex:0 0 auto">Stop</button></div>
+</div></details>
+</div>
+
+<div class="col">
+<div class="card">
+<div class="score"><div><div style="color:var(--mute);font-size:12.5px">Skor total</div><div class="num" id="score">0</div></div>
+<div class="chips" id="chips"></div></div>
+<div id="status">Siap dijalankan.</div>
+</div>
+<div class="card">
+<div class="tools">
+<div class="seg" role="radiogroup" aria-label="Aksi klik grid" id="modes">
+<label><input type="radio" name="mode" value="inspect" checked>Inspeksi</label>
+<label><input type="radio" name="mode" value="outlet">Stop kontak</label>
+<label><input type="radio" name="mode" value="entrance">Pintu masuk</label>
+<label><input type="radio" name="mode" value="blocked">Area terlarang</label></div>
+<div class="seg" role="radiogroup" aria-label="Tampilan" id="views">
+<label><input type="radio" name="view" value="category" checked>Jenis toko</label>
+<label><input type="radio" name="view" value="heatmap">Heatmap</label></div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="gridbox"><div id="grid"></div></div>
+<div id="detail">Klik sel untuk melihat detailnya, atau pilih aksi untuk mengubah denah.</div>
+</div>
+<div class="card">
+<div class="ttl">Konvergensi skor<span>hijau: terbaik · biru: kandidat aktif</span></div>
+<svg id="chart" preserveAspectRatio="none"></svg>
+</div>
+</div>
+</div>
+<dialog id="dlg"><h2 style="margin:0 0 8px;font-size:18px">Ekspor denah (JSON)</h2><textarea id="out" readonly></textarea>
+<div class="row" style="margin-top:8px"><button id="bCopy" class="pri">Salin</button><button id="bClose">Tutup</button></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CATS=["Minuman","Makanan","Fashion","Kerajinan","Teknologi","Jasa"];
+const DEF={cat:25,elec:8,crowd:15,spread:6};
+const SAMPLE=[["Kopi Kampus","Minuman",1,180],["Es Teh Segar","Minuman",0,140],["Matcha Corner","Minuman",1,110],["Ayam Geprek","Makanan",1,210],["Dimsum Mentai","Makanan",1,175],["Takoyaki Box","Makanan",1,130],["Thrift Studio","Fashion",0,95],["Batik Modern","Fashion",0,65],["Gelang Rajut","Kerajinan",0,45],["Keramik Mini","Kerajinan",0,40],["Photobooth 360","Teknologi",1,195],["Jasa Karikatur","Jasa",0,55]]
+ .map((a,i)=>({id:"B"+String(i+1).padStart(2,"0"),name:a[0],cat:a[1],elec:!!a[2],vis:a[3]}));
+const S={booths:[],g:null,run:null,hl:null,hist:{cur:[],best:[]},sel:null,timer:null};
+const W={};
+
+/* ---------- Grid ---------- */
+function mkGrid(rows,cols,cw,ch,unit){return{rows,cols,cw,ch,unit,cells:Array(rows*cols).fill(null),outlets:[],ent:[],blocked:new Set()}}
+const ix=(g,r,c)=>r*g.cols+c, rc=(g,i)=>[Math.floor(i/g.cols),i%g.cols];
+function cloneG(g){return{...g,cells:g.cells.slice(),outlets:g.outlets.slice(),ent:g.ent.slice(),blocked:new Set(g.blocked)}}
+function genOutlets(g,n){
+ const R=g.rows,C=g.cols,cand=[[0,0],[0,C-1],[R-1,0],[R-1,C-1],[0,C>>1],[R>>1,C-1],[R>>2,0],[R-1,C>>2]];
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(r==0||r==R-1||c==0||c==C-1)cand.push([r,c]);
+ const seen=new Set(),out=[];
+ for(const [r,c] of cand){const i=ix(g,r,c);if(!seen.has(i)){seen.add(i);out.push(i)}}
+ g.outlets=out.slice(0,Math.max(0,n));
+}
+function defaults(g,n){
+ g.ent=[ix(g,g.rows>>1,0),ix(g,g.rows-1,g.cols>>1)];
+ g.ent.forEach(e=>g.blocked.delete(e));genOutlets(g,n);
+}
+const free=g=>g.cells.map((_,i)=>i).filter(i=>!g.blocked.has(i)&&!g.ent.includes(i));
+const occ=g=>g.cells.map((b,i)=>b?i:-1).filter(i=>i>=0);
+function placeRandom(g,booths){
+ g.cells.fill(null);const a=free(g);
+ if(booths.length>a.length)throw new Error(`Booth (${booths.length}) melebihi sel aktif (${a.length}).`);
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ booths.forEach((b,k)=>g.cells[a[k]]=b);
+}
+const pm=(g,a,b)=>{const[r1,c1]=rc(g,a),[r2,c2]=rc(g,b);return Math.abs(r1-r2)*g.ch+Math.abs(c1-c2)*g.cw};
+
+/* ---------- Scoring ---------- */
+function evaluate(g){
+ const o=occ(g);
+ if(!o.length)return{total:0,cat:0,elec:0,crowd:0,spread:0};
+ let cat=0,elec=0,crowd=0,spread=0;
+ const maxV=Math.max(1,...o.map(i=>g.cells[i].vis));
+ for(const i of o){
+  const [r,c]=rc(g,i),a=g.cells[i];
+  for(const [nr,nc] of [[r,c+1],[r+1,c]]){
+   if(nr<g.rows&&nc<g.cols){const b=g.cells[ix(g,nr,nc)];
+    if(b&&a.cat.trim().toLowerCase()===b.cat.trim().toLowerCase())cat+=W.cat}}
+ }
+ for(const i of o){const b=g.cells[i];if(!b.elec)continue;
+  elec+=g.outlets.length?Math.min(...g.outlets.map(t=>pm(g,i,t)))*W.elec:50*W.elec}
+ if(g.ent.length){
+  const rad=(g.cw+g.ch)/2*2.5;
+  for(const i of o){const d=Math.min(...g.ent.map(e=>pm(g,i,e)));
+   if(d<=rad)crowd+=g.cells[i].vis/maxV*((rad-d)/Math.max(rad,.1))*3*W.crowd}
+ }
+ if(o.length>1){let t=0,n=0;
+  for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){t+=pm(g,o[i],o[j]);n++}
+  spread=t/n*W.spread}
+ const total=1000-cat-elec-crowd+spread;
+ return{total,cat,elec,crowd,spread};
+}
+function heatmap(g){
+ const h=g.cells.map(()=>0),o=occ(g);
+ if(!o.length)return h;
+ for(const b of o){const[br,bc]=rc(g,b),v=g.cells[b].vis;
+  for(let i=0;i<h.length;i++){if(g.blocked.has(i))continue;
+   const[r,c]=rc(g,i),d=Math.abs(br-r)+Math.abs(bc-c);
+   if(d<=2)h[i]+=v*(d==0?1:d==1?.55:.25)}}
+ for(const e of g.ent){const[er,ec]=rc(g,e);
+  for(let i=0;i<h.length;i++){if(g.blocked.has(i))continue;
+   const[r,c]=rc(g,i),d=Math.abs(er-r)+Math.abs(ec-c);
+   if(d<=2)h[i]+=35*(3-d)/3}}
+ const m=Math.max(...h);return m>0?h.map(v=>Math.min(1,v/m)):h;
+}
+function heatHex(t){
+ t=Math.max(0,Math.min(1,t));let r,g,b;
+ if(t<.5){const k=t/.5;r=81+171*k;g=207-11*k;b=102-77*k}else{const k=(t-.5)/.5;r=252-2*k;g=196-114*k;b=25+57*k}
+ return"#"+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+}
+
+/* ---------- Optimizer ---------- */
+function neighbor(g){
+ const c=cloneG(g),o=occ(c),e=free(c).filter(i=>!c.cells[i]);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ if(!o.length)return[c,null,null,"none"];
+ if(e.length&&(o.length<2||Math.random()<.5)){const s=pick(o),d=pick(e);c.cells[d]=c.cells[s];c.cells[s]=null;return[c,s,d,"move"]}
+ if(o.length>=2){const a=pick(o);let b=pick(o);while(b===a)b=pick(o);[c.cells[a],c.cells[b]]=[c.cells[b],c.cells[a]];return[c,a,b,"swap"]}
+ return[c,null,null,"none"];
+}
+function startRun(algo,g,total){
+ const s=evaluate(g).total;
+ return{algo,cur:cloneG(g),best:cloneG(g),cs:s,bs:s,temp:120,step:0,total,acc:0};
+}
+function stepRun(R){
+ const[n,p1,p2]=neighbor(R.cur),ns=evaluate(n).total,d=ns-R.cs;let ok=false;
+ if(R.algo==="Hill Climbing"){if(ns>=R.cs)ok=true}
+ else if(d>0||Math.random()<Math.exp(d/Math.max(R.temp,1e-6)))ok=true;
+ if(ok){R.cur=n;R.cs=ns;R.acc++;if(R.algo!=="Hill Climbing"&&ns>R.bs){R.best=cloneG(n);R.bs=ns}}
+ if(R.algo==="Hill Climbing"){R.best=R.cur;R.bs=R.cs}else R.temp*=.996;
+ R.step++;S.hl=ok&&p1!=null?[p1,p2]:null;
+ S.hist.cur.push(R.cs);S.hist.best.push(R.bs);
+}
+
+/* ---------- Render ---------- */
+const view=()=>document.querySelector('input[name=view]:checked').value;
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2800)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function syncW(){W.cat=+$("wcat").value;W.elec=+$("welec").value;W.crowd=+$("wcrowd").value;W.spread=+$("wspread").value}
+function drawLegend(){
+ const hm=view()==="heatmap";
+ $("legend").innerHTML=(hm?'<span>Sepi</span>'+[0,.25,.5,.75,1].map(t=>`<span><i style="background:${heatHex(t)}"></i></span>`).join("")+'<span>Sangat ramai</span>'
+ :CATS.map(c=>`<span><i style="background:var(--${c})"></i>${c}</span>`).join(""))+
+ '<span>⚡ stop kontak</span><span>🚪 pintu masuk</span><span>🚫 terlarang</span>';
+}
+function drawGrid(){
+ const g=S.g,hm=view()==="heatmap",H=hm?heatmap(g):null,sw=new Set(S.hl||[]);
+ const el=$("grid");
+ el.style.gridTemplateColumns=`repeat(${g.cols},1fr)`;
+ el.style.maxWidth=Math.min(900,g.cols/g.rows*620+60)+"px";
+ let h="";
+ g.cells.forEach((b,i)=>{
+  const[r,c]=rc(g,i),blk=g.blocked.has(i),en=g.ent.includes(i),ou=g.outlets.includes(i);
+  const bg=blk?"":hm?`background:${heatHex(H[i])}`:b?`background:var(--${CATS.includes(b.cat)?b.cat:"def"})`:"";
+  const bd=(ou?"⚡":"")+(en?"🚪":"")+(blk?"🚫":"");
+  let body="";
+  if(blk)body="Terlarang";
+  else if(b)body=`<b>${esc(b.name)}</b><span>${esc(b.cat)}${b.elec?" ⚡":""}</span><em>${hm?Math.round(H[i]*100)+"%":b.vis+" org"}</em>`;
+  else body=`<em>${en?"Pintu masuk":hm?Math.round(H[i]*100)+"%":"Kosong"}</em>`;
+  h+=`<div class="cell${blk?" blk":""}${en?" ent":""}${!b&&!blk?" empty":""}${sw.has(i)?" sw":""}${S.sel===i?" sel":""}" data-i="${i}" style="${bg};aspect-ratio:${g.cw}/${g.ch}"><small>${r},${c}</small><span class="bd">${bd}</span>${body}</div>`;
+ });
+ el.innerHTML=h;
+}
+function drawScore(){
+ syncW();const e=evaluate(S.g);
+ $("score").textContent=e.total.toFixed(2);
+ $("chips").innerHTML=`<span class="chip g">Bonus sebaran +${e.spread.toFixed(1)}</span><span class="chip r">Kategori sejenis −${e.cat.toFixed(1)}</span><span class="chip r">Jarak listrik −${e.elec.toFixed(1)}</span><span class="chip r">Macet pintu −${e.crowd.toFixed(1)}</span>`;
+}
+function drawChart(){
+ const sv=$("chart"),b=S.hist.best,c=S.hist.cur,n=b.length;
+ if(n<2){sv.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".5" font-size="12">Grafik muncul saat optimasi berjalan</text>';return}
+ const W_=600,H_=130,all=b.concat(c);let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<1){lo-=5;hi+=5}
+ sv.setAttribute("viewBox",`0 0 ${W_} ${H_}`);
+ const st=Math.max(1,Math.floor(n/300)),pts=a=>{let p=[];for(let i=0;i<n;i+=st)p.push((i/(n-1)*W_).toFixed(1)+","+(H_-6-(a[i]-lo)/(hi-lo)*(H_-14)).toFixed(1));p.push(W_+","+(H_-6-(a[n-1]-lo)/(hi-lo)*(H_-14)).toFixed(1));return p.join(" ")};
+ sv.innerHTML=`<polyline points="${pts(c)}" fill="none" stroke="#339AF0" stroke-width="1.2" vector-effect="non-scaling-stroke"/><polyline points="${pts(b)}" fill="none" stroke="#2F9E44" stroke-width="2.4" vector-effect="non-scaling-stroke"/><text x="4" y="12" font-size="10" fill="currentColor" opacity=".6">${hi.toFixed(0)}</text><text x="4" y="${H_-8}" font-size="10" fill="currentColor" opacity=".6">${lo.toFixed(0)}</text>`;
+}
+function redraw(){drawScore();drawGrid()}
+function drawList(){
+ $("list").innerHTML=S.booths.map((b,i)=>`<div class="bi"><i style="background:var(--${CATS.includes(b.cat)?b.cat:"def"})"></i><span>${esc(b.name)} · ${esc(b.cat)}${b.elec?" ⚡":""} · ${b.vis}</span><button data-del="${i}" aria-label="Hapus ${esc(b.name)}">×</button></div>`).join("")||'<div style="color:var(--mute)">Belum ada booth. Tambahkan di atas.</div>';
+}
+
+/* ---------- Actions ---------- */
+function shuffle(){
+ stop(true);
+ try{
+  if(!S.booths.length)S.g.cells.fill(null);else placeRandom(S.g,S.booths);
+  S.hist={cur:[],best:[]};S.hl=null;S.sel=null;redraw();drawChart();
+ }catch(e){toast(e.message)}
+}
+function apply(){
+ const f=$("unit").value==="cm"?.01:1;
+ const aw=+$("aw").value*f,ah=+$("ah").value*f,bw=+$("bw").value*f,bh=+$("bh").value*f;
+ if(!(aw>0&&ah>0&&bw>0&&bh>0))return toast("Ukuran area dan booth harus lebih dari 0.");
+ const cols=Math.max(2,Math.floor(aw/bw)),rows=Math.max(2,Math.floor(ah/bh));
+ if(S.booths.length>rows*cols)return toast(`Area hanya muat ${rows*cols} sel, sedangkan ada ${S.booths.length} booth.`);
+ const g=mkGrid(rows,cols,bw,bh,$("unit").value);defaults(g,+$("outN").value);S.g=g;
+ $("gdim").textContent=`Grid ${rows}×${cols} sel (${rows*cols} slot)`;
+ shuffle();
+}
+function addBooth(){
+ const n=$("nName").value.trim();if(!n)return toast("Isi nama booth lebih dulu.");
+ S.booths.push({id:"B"+String(S.booths.length+1).padStart(2,"0"),name:n,cat:$("nCat").value,elec:$("nElec").checked,vis:Math.max(1,+$("nVis").value||1)});
+ $("nName").value="";drawList();shuffle();
+}
+function loadSample(){S.booths=SAMPLE.map(b=>({...b}));drawList();apply()}
+function start(){
+ if(S.run)return;if(!S.booths.length)return toast("Tambahkan booth lebih dulu.");
+ syncW();const n=Math.max(1,+$("iters").value||800);
+ S.run=startRun($("algo").value,S.g,n);
+ const e=evaluate(S.g).total;S.hist={cur:[e],best:[e]};
+ $("bRun").disabled=true;$("bStop").disabled=false;tick();
+}
+function tick(){
+ const R=S.run;if(!R)return;
+ const sp=$("speed").value,bs=sp==="slow"?1:sp==="mid"?8:100,dl=sp==="slow"?90:sp==="mid"?25:5;
+ let n=0;while(n++<bs&&R.step<R.total)stepRun(R);
+ S.g=R.cur;
+ $("status").textContent=`Iterasi ${R.step}/${R.total} · diterima ${R.acc}${R.algo!=="Hill Climbing"?" · suhu "+R.temp.toFixed(2):""}`;
+ if(R.step>=R.total){S.g=R.best;S.run=null;S.hl=null;$("bRun").disabled=false;$("bStop").disabled=true;
+  $("status").textContent=`Selesai. Menampilkan denah terbaik (skor ${R.bs.toFixed(2)}).`;redraw();drawChart();return}
+ redraw();drawChart();S.timer=setTimeout(tick,dl);
+}
+function stop(silent){
+ clearTimeout(S.timer);if(!S.run&&silent)return;
+ S.run=null;S.hl=null;$("bRun").disabled=false;$("bStop").disabled=true;
+ if(!silent){$("status").textContent="Dihentikan.";redraw()}
+}
+function cellClick(i){
+ if(S.run)return;const g=S.g,m=mode();
+ const tog=(a,i)=>{const k=a.indexOf(i);k>=0?a.splice(k,1):a.push(i)};
+ if(m==="outlet"){tog(g.outlets,i);$("outN").value=g.outlets.length}
+ else if(m==="entrance"){
+  if(g.ent.includes(i))tog(g.ent,i);
+  else{if(g.cells[i])return toast("Pilih sel kosong untuk pintu masuk.");g.blocked.delete(i);g.ent.push(i)}}
+ else if(m==="blocked"){
+  if(g.blocked.has(i))g.blocked.delete(i);
+  else{if(g.cells[i])return toast("Sel terisi booth. Tandai sel kosong, lalu klik Acak.");const k=g.ent.indexOf(i);if(k>=0)g.ent.splice(k,1);g.blocked.add(i)}}
+ S.sel=i;redraw();detail(i);
+}
+function detail(i){
+ const g=S.g,b=g.cells[i],[r,c]=rc(g,i),f=g.unit==="cm"?100:1;
+ const fa=[g.outlets.includes(i)&&"stop kontak",g.ent.includes(i)&&"pintu masuk",g.blocked.has(i)&&"area terlarang"].filter(Boolean).join(", ")||"area normal";
+ let t=`Sel (${r},${c}) · ${(g.cw*f).toFixed(0)}×${(g.ch*f).toFixed(0)} ${g.unit} · ${fa}`;
+ if(b){const d=g.outlets.length?(Math.min(...g.outlets.map(o=>pm(g,i,o)))*f).toFixed(1)+" "+g.unit:"tidak ada stop kontak";
+  t+=` · ${b.name} (${b.cat}) · listrik: ${b.elec?"ya":"tidak"} (jarak ke stop kontak ${d}) · ${b.vis} pengunjung`}
+ $("detail").textContent=t;
+}
+function importFile(file){
+ const fr=new FileReader();
+ fr.onload=()=>{try{
+  let L=[];
+  if(/\.json$/i.test(file.name)){const d=JSON.parse(fr.result),a=Array.isArray(d)?d:d.booths;
+   L=a.map((x,i)=>({id:x.booth_id||"B"+String(i+1).padStart(2,"0"),name:x.name,cat:x.category,elec:!!x.needs_electricity,vis:+x.expected_visitors}))}
+  else{const ln=fr.result.replace(/^\uFEFF/,"").trim().split(/\r?\n/),h=ln.shift().split(",").map(s=>s.trim());
+   L=ln.map((l,i)=>{const v=l.split(","),o={};h.forEach((k,j)=>o[k]=(v[j]||"").trim());
+    return{id:o.booth_id||"B"+String(i+1).padStart(2,"0"),name:o.name,cat:o.category,elec:["true","1","ya","yes"].includes(String(o.needs_electricity).toLowerCase()),vis:+o.expected_visitors}})}
+  if(!L.length||L.some(b=>!b.name||!b.cat||!(b.vis>0)))throw new Error("Isi file tidak lengkap.");
+  S.booths=L;drawList();shuffle();toast(`Berhasil memuat ${L.length} booth.`);
+ }catch(e){toast("Gagal memuat file: "+e.message)}};
+ fr.readAsText(file);
+}
+function exportJson(){
+ const g=S.g,e=evaluate(g);
+ const o={physical_config:{unit:g.unit,rows:g.rows,cols:g.cols,cell_width_m:g.cw,cell_height_m:g.ch},
+  power_outlets:g.outlets.map(i=>rc(g,i)),entrances:g.ent.map(i=>rc(g,i)),blocked_cells:[...g.blocked].map(i=>rc(g,i)),
+  score_summary:{total:+e.total.toFixed(2),category_penalty:+e.cat.toFixed(2),electricity_penalty:+e.elec.toFixed(2),crowd_penalty:+e.crowd.toFixed(2),spread_bonus:+e.spread.toFixed(2)},
+  placements:occ(g).map(i=>({row:rc(g,i)[0],col:rc(g,i)[1],booth:g.cells[i]}))};
+ $("out").value=JSON.stringify(o,null,2);$("dlg").showModal();
+}
+
+/* ---------- Init ---------- */
+$("nCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+$("sliders").innerHTML=[["wcat","Penalti kategori sejenis",DEF.cat,50],["welec","Penalti jarak listrik",DEF.elec,30],["wcrowd","Penalti macet pintu",DEF.crowd,40],["wspread","Bonus persebaran",DEF.spread,25]]
+ .map(([id,t,v,m])=>`<span>${t}</span><input type="range" id="${id}" min="0" max="${m}" value="${v}" disabled><b id="${id}v">${v}</b>`).join("");
+function weightsUI(){
+ const d=$("defW").checked;
+ [["wcat",DEF.cat],["welec",DEF.elec],["wcrowd",DEF.crowd],["wspread",DEF.spread]].forEach(([id,v])=>{const s=$(id);if(d)s.value=v;s.disabled=d;$(id+"v").textContent=s.value});
+ if(S.g)redraw();
+}
+$("defW").onchange=weightsUI;
+["wcat","welec","wcrowd","wspread"].forEach(id=>$(id).oninput=()=>{$(id+"v").textContent=$(id).value;if(S.g)redraw()});
+$("bAdd").onclick=addBooth;$("nName").onkeydown=e=>{if(e.key==="Enter")addBooth()};
+$("list").onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){S.booths.splice(+d,1);drawList();shuffle()}};
+$("bSample").onclick=loadSample;$("bApply").onclick=apply;$("bRand").onclick=shuffle;
+$("bRun").onclick=start;$("bStop").onclick=()=>stop(false);
+$("bImport").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=""};
+$("bExport").onclick=exportJson;$("bClose").onclick=()=>$("dlg").close();
+$("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);toast("JSON disalin.")}catch{$("out").select();toast("Pilih teks lalu salin manual (Ctrl+C).")}};
+$("grid").onclick=e=>{const c=e.target.closest(".cell");if(!c)return;const i=+c.dataset.i;if(mode()==="inspect"){S.sel=i;drawGrid();detail(i)}else cellClick(i)};
+$("views").onchange=()=>{drawLegend();drawGrid()};
+$("unit").onchange=()=>{const u=$("unit").value,f=u==="cm"?100:.01,big=+$("aw").value>=50;
+ if((u==="cm"&&!big)||(u==="m"&&big))["aw","ah","bw","bh"].forEach(id=>$(id).value=+(+$(id).value*f).toFixed(2))};
+drawLegend();weightsUI();loadSample();drawChart();
+</script>
+</body>
+</html>
