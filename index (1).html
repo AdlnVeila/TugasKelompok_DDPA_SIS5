@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#E9EEF2;--panel:#fff;--ink:#12263A;--mute:#5C6F82;--line:#D3DCE4;--acc:#0B7A75;--acc2:#0A5F5B;--hot:#E4572E;--ent:#2F9E44;--soft:#F3F6F8;--blk:#CBD3DA;
 --Minuman:#8ACBFA;--Makanan:#FFB366;--Fashion:#F79DBD;--Kerajinan:#78E3C3;--Teknologi:#BBA6FF;--Jasa:#FFE680;--def:#CED4DA;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1822;--panel:#16232F;--ink:#E4ECF3;--mute:#8CA0B3;--line:#27384A;--acc:#35C2B9;--acc2:#5ED8D0;--soft:#1B2B3A;--blk:#2B3A48;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1822;--panel:#16232F;--ink:#E4ECF3;--mute:#8CA0B3;--line:#27384A;--acc:#35C2B9;--acc2:#5ED8D0;--soft:#1B2B3A;--blk:#2B3A48;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
@@ -73,11 +73,16 @@ button.stop{background:var(--hot);border-color:var(--hot);color:#fff}
 #toast.on{opacity:1}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(640px,92vw)}
 dialog textarea{width:100%;height:280px;font:12px monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+header{position:relative}
+#bTheme{position:absolute;top:20px;right:24px}
+@media(max-width:900px){#bTheme{top:16px;right:12px}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
+<button id="bTheme" type="button" aria-label="Ganti tema">🌙 Gelap</button>
 <h1>Bazaar Layout Optimizer</h1>
 <p>Susun booth bazar otomatis: hindari kategori sejenis bertetangga, dekatkan booth listrik ke stop kontak, dan urai keramaian di pintu masuk.</p>
 </header>
@@ -401,6 +406,19 @@ $("grid").onclick=e=>{const c=e.target.closest(".cell");if(!c)return;const i=+c.
 $("views").onchange=()=>{drawLegend();drawGrid()};
 $("unit").onchange=()=>{const u=$("unit").value,f=u==="cm"?100:.01,big=+$("aw").value>=50;
  if((u==="cm"&&!big)||(u==="m"&&big))["aw","ah","bw","bh"].forEach(id=>$(id).value=+(+$(id).value*f).toFixed(2))};
+
+/* ---------- Theme toggle (manual, default light) ---------- */
+const root=document.documentElement;
+function setTheme(t){
+ root.setAttribute("data-theme",t);
+ $("bTheme").textContent=t==="dark"?"☀️ Terang":"🌙 Gelap";
+ $("bTheme").setAttribute("aria-pressed",t==="dark");
+ try{localStorage.setItem("theme",t)}catch{}
+}
+let saved=null;try{saved=localStorage.getItem("theme")}catch{}
+setTheme(saved==="dark"?"dark":"light");
+$("bTheme").onclick=()=>setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark");
+
 drawLegend();weightsUI();loadSample();drawChart();
 </script>
 </body>
