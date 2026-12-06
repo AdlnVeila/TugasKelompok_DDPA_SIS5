@@ -452,6 +452,16 @@ class BazaarOptimizerApp:
             fill=tk.X, pady=(4, 0)
         )
 
+        tk.Button(
+            file_box, text = "Clean all booth", 
+            bg="#DA3D3D",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            relief=tk.FLAT,
+            pady=4,
+            cursor="hand2",
+            command=self.clear_all_booths).pack(fill=tk.X, pady=(4, 0))
+
         self.booth_count_lbl = ttk.Label(
             file_box, text="Total Booth Dimuat: 0", foreground="#495057"
         )
@@ -863,6 +873,18 @@ class BazaarOptimizerApp:
             del self.booths[idx]
             refresh_tree()
 
+        def delete_all():
+            if not self.booths:
+                return
+            if messagebox.askyesno(
+                "Hapus Semua Booth",
+                f"Hapus semua {len(self.booths)} booth dari daftar?",
+                icon="warning",
+                parent=win,
+            ):
+                self.booths.clear()
+                refresh_tree()
+
         def save_and_close():
             try:
                 self.randomize_layout()
@@ -876,6 +898,9 @@ class BazaarOptimizerApp:
         bottom_bar = ttk.Frame(win)
         bottom_bar.pack(fill=tk.X, padx=10, pady=(0, 10))
         ttk.Button(bottom_bar, text="Hapus Terpilih", command=delete_selected).pack(side=tk.LEFT)
+        ttk.Button(bottom_bar, text="Hapus Semua", command=delete_all).pack(
+            side=tk.LEFT, padx=(6, 0)
+        )
         ttk.Button(bottom_bar, text="Simpan & Terapkan ke Denah", command=save_and_close).pack(
             side=tk.RIGHT
         )
@@ -940,7 +965,7 @@ class BazaarOptimizerApp:
             Booth("B02", "Es Teh Nusantara", "Minuman", False, 140),
             Booth("B03", "Matcha Bar", "Minuman", True, 110),
             Booth("B04", "Jus Segar UI", "Minuman", True, 85),
-            Booth("B05", "Ayam Geprek Mas", "Makanan", True, 200),
+            Booth("B05", "Sate Padang", "Makanan", True, 200),
             Booth("B06", "Dimsum Mentai", "Makanan", True, 190),
             Booth("B07", "Takoyaki Express", "Makanan", True, 130),
             Booth("B08", "Roti Bakar 88", "Makanan", False, 95),
@@ -956,6 +981,29 @@ class BazaarOptimizerApp:
         self.booth_count_lbl.config(text=f"Total Booth Dimuat: {len(self.booths)} booth")
         self.randomize_layout()
 
+    def clear_all_booths(self):
+        if not self.booths:
+            messagebox.showinfo("Info", "Tidak ada booth yang perlu dibersihkan.")
+            return
+
+        confirm = messagebox.askyesno(
+            "Konfirmasi Bersihkan Booth",
+            f"Anda akan menghapus semua {len(self.booths)} booth dari denah dan daftar.\n\n"
+            "Pintu masuk, stop kontak, dan area terlarang tetap dipertahankan.\n"
+            "Lanjutkan?",
+            icon="warning",
+        )
+        if not confirm:
+            return
+
+        self.booths = []
+        self.grid_model.clear_booths()
+        self.booth_count_lbl.config(text="Total Booth Dimuat: 0 booth")
+        self.cell_detail_lbl.config(
+            text="Semua booth telah dibersihkan. Gunakan 'Kelola / Input Booth' atau 'Import' untuk mulai dari nol."
+        )
+        self.recalculate_and_draw()
+    
     def randomize_layout(self):
         if not self.booths:
             self.grid_model.clear_booths()
@@ -1000,15 +1048,19 @@ class BazaarOptimizerApp:
         self._sync_scorer_weights()
         score, detail = self.scorer.evaluate(self.grid_model)
         self.total_score_lbl.config(text=f"Skor Total: {score:.2f}")
-        self.breakdown_lbl.config(
-            text=(
-                f"• Skor Dasar: +1000.00\n"
-                f"• Penalti Sejenis: -{detail['category_penalty']:.2f}\n"
-                f"• Penalti Listrik: -{detail['electricity_penalty']:.2f}\n"
-                f"• Penalti Kemacetan: -{detail['crowd_penalty']:.2f}\n"
-                f"• Bonus Persebaran: +{detail['spread_bonus']:.2f}"
+
+        if not self.grid_model.get_occupied_positions():
+            self.breakdown_lbl.config(text="• Belum ada booth di denah.")
+        else:
+            self.breakdown_lbl.config(
+                text=(
+                    f"• Skor Dasar: +1000.00\n"
+                    f"• Penalti Sejenis: -{detail['category_penalty']:.2f}\n"
+                    f"• Penalti Listrik: -{detail['electricity_penalty']:.2f}\n"
+                    f"• Penalti Kemacetan: -{detail['crowd_penalty']:.2f}\n"
+                    f"• Bonus Persebaran: +{detail['spread_bonus']:.2f}"
+                )
             )
-        )
         self.draw_grid()
 
     def draw_grid(self):
